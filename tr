@@ -1,0 +1,205 @@
+node_modules/
+android/
+ios/
+.DS_Store
+*.log
+dist/
+build/
+
+{
+  "appId": "com.trilho.app",
+  "appName": "Trilho",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#131217",
+  "android": {
+    "backgroundColor": "#131217",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#131217",
+    "contentInset": "automatic"
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#131217",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    }
+  }
+}
+
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="32%" r="85%">
+      <stop offset="0%" stop-color="#26242d"/>
+      <stop offset="100%" stop-color="#131217"/>
+    </radialGradient>
+    <linearGradient id="amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb273"/>
+      <stop offset="100%" stop-color="#ff8a3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- step sequencer dots motif -->
+  <g opacity="0.35">
+    <rect x="86" y="350" width="34" height="34" rx="7" fill="#4fd1c5"/>
+    <rect x="132" y="350" width="34" height="34" rx="7" fill="#34323c"/>
+    <rect x="178" y="350" width="34" height="34" rx="7" fill="#34323c"/>
+    <rect x="224" y="350" width="34" height="34" rx="7" fill="#4fd1c5"/>
+    <rect x="270" y="350" width="34" height="34" rx="7" fill="#34323c"/>
+    <rect x="316" y="350" width="34" height="34" rx="7" fill="#34323c"/>
+    <rect x="362" y="350" width="34" height="34" rx="7" fill="#4fd1c5"/>
+    <rect x="408" y="350" width="34" height="34" rx="7" fill="#34323c"/>
+  </g>
+  <!-- musical note -->
+  <g transform="translate(150,90)">
+    <path d="M210 0 L210 195 C210 232 178 258 142 258 C108 258 82 234 82 204 C82 174 108 150 142 150 C156 150 168 154 178 161 L178 55 L95 78 L95 230 C95 267 63 293 27 293 C-7 293 -33 269 -33 239 C-33 209 -7 185 27 185 C41 185 53 189 63 196 L63 40 L210 0 Z"
+          fill="url(#amber)"/>
+  </g>
+</svg>
+
+# TRILHO — app mobile
+
+Este é o projeto **Capacitor** do TRILHO (sequenciador de bateria + sintetizador de 8 instrumentos). O app já está pronto dentro de `www/` — funciona como site, como PWA instalável, e como app nativo Android (.apk) / iOS através do Capacitor.
+
+## O que já está pronto aqui
+- `www/index.html` — o app completo, já adaptado para mobile:
+  - Navegação por **3 abas** (Bateria / Synth / Gravações) com barra fixa embaixo
+  - Barra de transporte (Play, Gravar, BPM) sempre visível no topo
+  - Sequenciador de 16 passos em grade 8×2 em telas pequenas (vira 1×16 em telas maiores)
+  - Vibração tátil leve ao tocar nos passos e nas teclas (via Capacitor Haptics, com fallback para `navigator.vibrate`)
+  - Respeita áreas seguras de notch/ilha dinâmica/home indicator (`env(safe-area-inset-*)`)
+  - Sem dependência de internet — fontes do sistema, nenhum recurso externo
+- `www/manifest.json` — manifesto do PWA (nome, ícones, cor de tema)
+- `www/service-worker.js` — cache offline básico (ativo só quando rodando como site/PWA, desligado dentro do app nativo)
+- `www/icons/` — ícones do app (192px, 512px e versão "maskable" para Android)
+- `icon-source.svg` — fonte vetorial do ícone
+- `capacitor.config.json` — configuração do Capacitor (appId, splash screen, cores, status bar)
+- `package.json` — dependências do Capacitor
+- **`.github/workflows/build-android.yml`** — workflow pronto que **compila o APK automaticamente na nuvem**, sem precisar instalar Android Studio nem nada na sua máquina
+
+---
+
+## 🚀 Caminho mais fácil: gerar o APK de graça com GitHub Actions
+
+Este é o jeito recomendado — **não precisa instalar nada**, é gratuito, e o GitHub compila o app pra você em um servidor na nuvem.
+
+### Passo a passo
+
+1. **Crie uma conta no GitHub** (gratuita) em [github.com](https://github.com), se ainda não tiver.
+
+2. **Crie um repositório novo**:
+   - Clique em "New repository"
+   - Dê um nome, por exemplo `trilho-app`
+   - Pode deixar como **público** (assim os minutos de build são ilimitados e grátis) ou privado (também tem cota grátis generosa)
+   - Clique em "Create repository"
+
+3. **Suba os arquivos deste projeto** para o repositório. Duas formas:
+   - **Pelo site do GitHub** (mais simples, sem usar terminal): na página do repositório recém-criado, clique em "uploading an existing file" e arraste todos os arquivos e pastas deste projeto (incluindo a pasta `.github` — ela é essencial)
+   - **Pelo terminal** (se preferir):
+     ```bash
+     cd trilho-app
+     git init
+     git add .
+     git commit -m "primeiro commit"
+     git branch -M main
+     git remote add origin https://github.com/SEU-USUARIO/trilho-app.git
+     git push -u origin main
+     ```
+
+4. **O build começa sozinho.** Assim que os arquivos chegam na branch `main`, o GitHub já dispara o workflow automaticamente. Pra acompanhar:
+   - Vá na aba **"Actions"** do seu repositório
+   - Clique no workflow em execução ("Build Android APK")
+   - Leva entre 5 e 10 minutos na primeira vez
+
+5. **Baixe o APK pronto.** Quando o build terminar (ícone verde ✅), tem duas formas de pegar o arquivo:
+   - Na própria página do workflow, role até **"Artifacts"** e baixe `trilho-debug-apk` (vem um `.zip` com o `.apk` dentro)
+   - Ou vá na aba **"Releases"** do repositório — o workflow já cria uma release automática com o `.apk` anexado direto, pronto pra compartilhar o link de download
+
+6. **Instale no celular.** Transfira o `.apk` pro Android (por cabo, Drive, WhatsApp, etc.), abra o arquivo e toque em instalar. Na primeira vez, o Android vai pedir pra liberar "instalar de fontes desconhecidas" — é normal para apps fora da Play Store.
+
+### Sempre que você editar o app
+Edite `www/index.html` (ou qualquer outro arquivo), suba a mudança de novo (`git push` ou novo upload pelo site) e o GitHub Actions compila um novo APK automaticamente.
+
+> **Nota:** esse workflow gera um APK de **debug** — perfeito para instalar e testar direto no celular, mas não é assinado para publicação na Google Play. Para publicar na Play Store, é preciso gerar uma build assinada (release) com uma keystore própria — posso te ajudar a adaptar o workflow para isso se chegar a essa etapa.
+
+---
+
+## Caminho alternativo: gerar localmente com Android Studio
+
+Se preferir compilar na sua própria máquina:
+
+### 1. Pré-requisitos
+- [Node.js](https://nodejs.org) 18 ou mais recente
+- [Android Studio](https://developer.android.com/studio) instalado
+
+### 2. Instalar e compilar
+```bash
+npm install
+npx cap add android
+npx @capacitor/assets generate
+npx cap sync
+npm run android
+```
+Isso abre o Android Studio. Clique em "Run" (▶) com um emulador ou celular conectado por USB, ou vá em `Build > Generate Signed Bundle / APK` para exportar o instalável.
+
+### Para iOS
+Só funciona em um Mac com Xcode instalado (exigência da Apple):
+```bash
+npx cap add ios
+npx cap sync
+npm run ios
+```
+
+---
+
+## Permissões que o app pede
+
+| Permissão | Por quê |
+|---|---|
+| Microfone | **Não é usada.** A gravação captura apenas o áudio gerado pelo próprio app (bateria + sintetizador) via `MediaStreamDestination`, não o microfone do aparelho. |
+| Vibração | Feedback tátil ao tocar nos passos do sequenciador e nas teclas do piano. |
+
+Nenhuma permissão de câmera, localização, contatos ou internet é necessária — o app funciona inteiramente offline.
+
+## Alternativa ainda mais rápida, sem gerar nenhum app
+Enquanto não compila o APK, o arquivo `www/index.html` já funciona sozinho, sem servidor:
+- Abra ele direto no navegador do celular
+- No Chrome/Android: menu (⋮) → "Adicionar à tela inicial" → vira um atalho com ícone próprio, tela cheia, sem barra do navegador
+- No Safari/iOS: botão de compartilhar → "Adicionar à Tela de Início" → mesmo efeito
+
+Isso dá a maior parte da experiência de app nativo (PWA) sem precisar compilar nada.
+
+{
+  "name": "trilho-app",
+  "version": "1.0.0",
+  "description": "TRILHO — estúdio de música no celular. Sequenciador de bateria + sintetizador com 8 instrumentos, tudo via Web Audio API.",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios",
+    "run:android": "npx cap run android",
+    "run:ios": "npx cap run ios",
+    "icons": "npx @capacitor/assets generate"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  },
+  "author": "",
+  "license": "UNLICENSED"
+}
